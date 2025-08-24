@@ -1,0 +1,512 @@
+<!-- /sections/flexi-masonry-grid.liquid -->
+<!-- Brandon Landgraff - Flexi Studio -->
+
+{%- liquid
+    assign sectionid = section.id
+
+    assign spacing = section.settings.spacing
+    if spacing == 'custom'
+      assign dt_padding = section.settings.dt_padding
+      assign mb_padding = section.settings.mb_padding
+    elsif spacing == 'basic'
+      assign padding_top = section.settings.padding_top
+      assign padding_bottom = section.settings.padding_bottom
+    endif
+
+    assign page_width = section.settings.page_width
+    if page_width == 'fixed'
+      assign width = section.settings.width
+    elsif page_width == 'custom'
+      assign page_width_class = section.settings.page_width_class
+    endif
+
+    assign background = section.settings.background
+    if background == 'bg_color'
+      assign bg_color = section.settings.bg_color
+    elsif background == 'bg_image'
+      assign bg_image = section.settings.bg_image
+      assign mb_bg_image = section.settings.mb_bg_image
+      assign image_sizes = '768,1024,1280,1440' | split: ','
+      assign overlay_color = section.settings.overlay_color
+      assign alpha = section.settings.opacity | divided_by: 100.0
+    endif
+
+    assign animations_reveal_on_scroll = section.settings.animations_reveal_on_scroll
+    assign global_css = section.settings.global_css
+    assign custom_class = section.settings.custom_class
+  -%}
+
+{% if global_css == true %}
+  {{ 'flexi-tailwind.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% style %}
+{% if spacing == 'basic' %}
+#{{ sectionid }} {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ sectionid }} {
+        padding: {{ dt_padding }};
+   }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ sectionid }} {
+        padding: {{ mb_padding }};
+    }
+}
+{% endif %}
+
+{% if background == 'bg_color' %}
+  #{{ sectionid }} {
+      background-color: {{ bg_color }};
+  }
+{% elsif background == 'bg_image' %}
+  {% if bg_image != blank %}
+      {% for size in image_sizes %}
+          {% capture image_size %}{{ size }}x{% endcapture %}
+          @media (min-width: {{ size }}px) {
+              #{{ sectionid }} {
+                  background: linear-gradient(0deg, {{ overlay_color | color_modify: 'alpha', alpha }}, {{ overlay_color | color_modify: 'alpha', alpha }}), url('{{ bg_image | image_url: width: image_size }}');
+              }
+          }
+      {% endfor %}
+      @media (max-width: 768px) {
+          #{{ sectionid }} {
+              background: linear-gradient(0deg, {{ overlay_color | color_modify: 'alpha', alpha }}, {{ overlay_color | color_modify: 'alpha', alpha }}), url('{{ mb_bg_image | image_url: width: image_size }}');
+          }
+      }
+      #{{ sectionid }} {
+          min-height: 100%;
+          background-size: cover;
+          background-position-x: center;
+          background-position-y: center;
+          background-repeat: no-repeat;
+      }
+  {% endif %}
+{% endif %}
+
+{% if page_width == 'fixed' %}
+  #{{ sectionid }} .flexi-section-wrapper {
+      max-width: {{ width }}px;
+      padding: 0px 20px;
+  }
+{% elsif page_width == 'full' %}
+  #{{ sectionid }} .flexi-section-wrapper {
+      max-width: 100%;
+  }
+{% endif %}
+{% endstyle %}
+
+<section id="{{ section.id }}" class="flexi-masonry-grid flexi-section flexi-library {{ custom_class }}">
+    <div class="flexi-section-wrapper {% if page_width == 'custom' %}{{ page_width_class }}{% endif %} u-flex u-flex-col u-gap-2 u-justify-center u-items-center u-w-full u-h-full u-m-auto {% if animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        {% content_for 'blocks' %}
+    </div>
+</section>
+  
+  {% schema %}
+  {
+    "name": "Masonry grid",
+    "class": "flexi-masonry-grid",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Background"
+      },
+      {
+        "type": "select",
+        "id": "background",
+        "label": "Background",
+        "options": [
+          {
+            "value": "bg_color",
+            "label": "Color"
+          },
+          {
+            "value": "bg_image",
+            "label": "Image"
+          }
+        ],
+        "default": "bg_color"
+      },
+      {
+        "type": "color",
+        "id": "bg_color",
+        "label": "Background color",
+        "visible_if": "{{ section.settings.background == 'bg_color' }}"
+      },
+      {
+        "type": "image_picker",
+        "id": "bg_image",
+        "label": "Background image",
+        "visible_if": "{{ section.settings.background == 'bg_image' }}"
+      },
+      {
+        "type": "image_picker",
+        "id": "mb_bg_image",
+        "label": "Background image (mobile)",
+        "visible_if": "{{ section.settings.background == 'bg_image' }}"
+      },
+      {
+        "type": "color",
+        "id": "overlay_color",
+        "label": "Image overlay color",
+        "default": "#000000",
+        "visible_if": "{{ section.settings.background == 'bg_image' }}"
+      },
+      {
+        "type": "range",
+        "id": "opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "label": "Image overlay opacity",
+        "default": 60,
+        "visible_if": "{{ section.settings.background == 'bg_image' }}"
+      },
+      {
+        "type": "header",
+        "content": "Spacing"
+      },
+      {
+        "type": "select",
+        "id": "spacing",
+        "label": "Padding",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "custom",
+            "label": "Custom"
+          }
+        ],
+        "default": "basic"
+      },
+      {
+        "type": "range",
+        "id": "padding_top",
+        "min": 0,
+        "max": 96,
+        "step": 2,
+        "unit": "px",
+        "label": "Top padding",
+        "default": 6,
+        "visible_if": "{{ section.settings.spacing == 'basic' }}"
+      },
+      {
+        "type": "range",
+        "id": "padding_bottom",
+        "min": 0,
+        "max": 96,
+        "step": 2,
+        "unit": "px",
+        "label": "Bottom padding",
+        "default": 6,
+        "visible_if": "{{ section.settings.spacing == 'basic' }}"
+      },
+      {
+        "type": "text",
+        "id": "dt_padding",
+        "label": "Padding (desktop)",
+        "default": "60px 0px",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}",
+        "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+      },
+      {
+        "type": "text",
+        "id": "mb_padding",
+        "label": "Padding (mobile)",
+        "default": "30px 0px",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}"
+      },
+      {
+        "type": "header",
+        "content": "Width"
+      },
+      {
+        "type": "select",
+        "id": "page_width",
+        "label": "Page width",
+        "options": [
+          {
+            "value": "fixed",
+            "label": "Fixed"
+          },
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "custom",
+            "label": "Custom"
+          }
+        ],
+        "default": "fixed"
+      },
+      {
+        "type": "text",
+        "id": "page_width_class",
+        "label": "Page width class",
+        "default": "section",
+        "info": "Add the theme page width class to override the horizontal spacing. For example, horizon uses 'section' (without quotes).",
+        "visible_if": "{{ section.settings.page_width == 'custom' }}"
+      },
+      {
+        "type": "range",
+        "id": "width",
+        "min": 320,
+        "max": 1440,
+        "step": 20,
+        "unit": "px",
+        "label": "Max width",
+        "default": 1080,
+        "visible_if": "{{ section.settings.page_width == 'fixed' }}"
+      },
+      {
+        "type": "header",
+        "content": "Advanced"
+      },
+      {
+        "type": "checkbox",
+        "id": "animations_reveal_on_scroll",
+        "label": "Animate section",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dev_mode",
+        "label": "Enable developer mode",
+        "default": false,
+        "info": "Enable dev mode for additional styling and debugging features.",
+      },
+      {
+        "type": "checkbox",
+        "id": "global_css",
+        "label": "Use global CSS",
+        "default": true,
+        "info": "Uncheck if you import the global CSS separately in your theme.",
+        "visible_if": "{{ section.settings.dev_mode == true }}"
+      },
+      {
+        "type": "text",
+        "id": "custom_class",
+        "label": "Custom class",
+        "info": "Add custom classes to add your own css styles.",
+        "visible_if": "{{ section.settings.dev_mode == true }}"
+      }
+    ],
+    "blocks": [{ "type": "_flexi-layout" }, { "type": "_flexi-layout-masonry-grid" }],
+    "presets": [
+      {
+        "name": "Masonry grid",
+        "category": "Flexi Sections",
+        "settings": {
+          "background": "bg_color",
+          "bg_color": "#ffffff",
+          "overlay_color": "#000000",
+          "opacity": 60,
+          "spacing": "basic",
+          "padding_top": 60,
+          "padding_bottom": 60,
+          "dt_padding": "60px 0px",
+          "mb_padding": "30px 0px",
+          "page_width": "fixed",
+          "page_width_class": "page-width",
+          "width": 1080,
+          "animations_reveal_on_scroll": true,
+          "dev_mode": false,
+          "global_css": true,
+          "custom_class": ""
+        },
+        "blocks": [
+          {
+            "type": "_flexi-layout-masonry-grid",
+            "settings": {
+              "bg_color": "",
+              "border_color": "",
+              "spacing": "basic",
+              "padding_top": 0,
+              "padding_bottom": 0,
+              "padding_left": 0,
+              "padding_right": 0,
+              "dt_padding": "0px",
+              "mb_padding": "0px",
+              "dt_margin": "",
+              "mb_margin": "",
+              "dev_mode": false,
+              "custom_class": "",
+              "css_code": ""
+            },
+            "blocks": [
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 1 / 1;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 1 / 1;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 1 / 1;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 1 / 1;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 16 / 9;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 16 / 9;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 3 / 4;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 3 / 4;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 3 / 4;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 3 / 4;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 1 / 1;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 1 / 1;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 1 / 1;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 1 / 1;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 4 / 3;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 4 / 3;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 3 / 4;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 3 / 4;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              },
+              {
+                "type": "_flexi-group-image",
+                "settings": {
+                  "border_radius": 4,
+                  "dt_size": "aspect-ratio: 3 / 4;",
+                  "dt_object_position": "center",
+                  "mb_size": "aspect-ratio: 3 / 4;",
+                  "mb_object_position": "center",
+                  "overlay_color": "#000000",
+                  "overlay_opacity": 0,
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}
+  

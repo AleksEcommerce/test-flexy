@@ -1,0 +1,403 @@
+{%- liquid 
+    assign blockid = block.id
+
+    assign spacing = block.settings.spacing
+    if spacing == 'custom'
+      assign dt_padding = block.settings.dt_padding
+      assign mb_padding = block.settings.mb_padding
+    elsif spacing == 'basic'
+      assign padding_top = block.settings.padding_top
+      assign padding_bottom = block.settings.padding_bottom
+      assign padding_left = block.settings.padding_left
+      assign padding_right = block.settings.padding_right
+    endif
+  
+    assign dt_image = block.settings.dt_image
+    assign mb_image = block.settings.mb_image
+    assign justify_content = block.settings.justify_content
+    assign align_items = block.settings.align_items
+    assign size = block.settings.size
+
+    assign gap = block.settings.gap
+    assign gap_type = block.settings.gap_type
+    assign overlay_color = block.settings.overlay_color | default: '#000000'
+    assign overlay_opacity = block.settings.overlay_opacity | default: 0.5
+
+    assign link = block.settings.link
+    assign show_hover = block.settings.show_hover
+
+    assign dev_mode = block.settings.dev_mode
+    assign custom_class = block.settings.custom_class
+    assign css_code = block.settings.css_code
+  -%}
+  
+{%- style -%}
+#{{ blockid }} .flexi-group-background-image-contained {
+    border-radius: var(--flexi-card-border-radius);
+    justify-content: {{ justify_content }};
+    align-items: {{ align_items }};
+    {{ size }}
+}
+#{{ blockid }} .flexi-group-content {
+    gap: {% if gap_type == 'custom' %}{{ gap }}{% elsif gap_type == 'basic' %}0.5rem{% endif %};
+    justify-content: {{ justify_content }};
+    align-items: {{ align_items }};
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+{% if spacing == 'basic' %}
+#{{ blockid }} .flexi-group-content {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+    padding-left: {{ padding_left }}px;
+    padding-right: {{ padding_right }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ blockid }} .flexi-group-content {
+        padding: {{ dt_padding }};
+    }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ blockid }} .flexi-group-content {
+        padding: {{ mb_padding }};
+    }
+}
+{% endif %}
+#{{ blockid }} .flexi-card-background-image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 0.3s ease;
+    background-color: {{ overlay_color }};
+}
+{% if show_hover == true %}
+#{{ blockid }} .flexi-card-link .flexi-card-background-image::before {
+    opacity: {{ overlay_opacity }};
+}
+#{{ blockid }} .flexi-card-link .flexi-group-content {
+    opacity: 1;
+}
+{% else %}
+#{{ blockid }} .flexi-card-link:hover .flexi-card-background-image::before {
+    opacity: {{ overlay_opacity }};
+}
+#{{ blockid }} .flexi-card-link:hover .flexi-group-content {
+    opacity: 1;
+}
+{% endif %}
+{% if css_code != blank %}{{ css_code }}{% endif %}
+{%- endstyle -%}
+  
+<div id="{{ blockid }}" class="flexi-group-background-image flexi-group flexi-library u-block u-w-full u-h-fit u-min-h-full u-break-inside-avoid {% if dev_mode %}{{ custom_class }}{% endif %}" {{ block.shopify_attributes }}>
+    <a href="{{ link }}" class="flexi-card-link u-block u-w-full u-h-full !u-no-underline {% if link == blank %}u-cursor-default{% endif %}">
+        <div class="flexi-group-background-image-contained u-flex u-relative u-w-full u-p-0 u-m-0 u-overflow-hidden">
+        <div class="flexi-group-wrapper">
+    
+            <picture class="flexi-card-background-image u-absolute u-top-0 u-left-0 u-w-full u-h-full u-z-[-1]">
+            {% if dt_image != blank %}
+                <source
+                media="(max-width: 800px)"
+                srcset="
+                    {{ mb_image | image_url: width: 300 }} 1x,
+                    {{ mb_image | image_url: width: 600 }} 2x,
+                    ">
+                    {{ dt_image |
+                    image_url: width: 1500 |
+                    image_tag:
+                    widths: '1000, 1500',
+                    sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+                    class: 'mb-size-fix u-w-full u-h-full u-object-cover' 
+                    }}
+            {% else %}
+                <svg id="flexi-image-placeholder" width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="512" height="512" fill=""/>
+                </svg> 
+            {% endif %}
+            </picture>
+    
+            <div class="flexi-group-content u-flex u-flex-col u-relative u-z-[2]">
+            {% content_for 'blocks' %}
+            </div>
+    
+        </div>
+        </div>
+    </a>
+</div>
+    
+    {% schema %}
+    {
+      "name": "Group (image hover)",
+      "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+      "settings": [
+        {
+            "type": "header",
+            "content": "Link"
+        },
+        {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+        },
+        {
+            "type": "checkbox",
+            "id": "show_hover",
+            "label": "Show hover",
+            "default": false,
+            "info": "Show hover to test/build your card."
+        },
+        {
+            "type": "header",
+            "content": "Layout"
+        },
+        {
+            "type": "select",
+            "id": "gap_type",
+            "label": "Gap",
+            "options": [
+                {
+                    "value": "basic",
+                    "label": "Basic"
+                },
+                {
+                    "value": "custom",
+                    "label": "Custom"
+                }
+            ],
+            "default": "basic"
+        },
+        {
+            "type": "text",
+            "id": "gap",
+            "label": "Gap between blocks",
+            "default": "0.5rem",
+            "visible_if": "{{ block.settings.gap_type == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "justify_content",
+          "label": "Left/right position",
+          "info": "Adjust the content inside the card horizontally",
+          "options": [
+            {
+              "value": "start",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            { 
+              "value": "end",
+              "label": "Right"
+            }
+          ],
+          "default": "start"
+        },
+        {
+          "type": "select",
+          "id": "align_items",
+          "label": "Top/bottom position",
+          "info": "Adjust the content inside the card vertically",
+          "options": [
+            {
+              "value": "start",
+              "label": "Top"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "end",
+              "label": "Bottom"
+            }
+          ],
+          "default": "end"
+        },
+        {
+          "type": "header",
+          "content": "Size"
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Size",
+          "options": [
+          {
+              "value": "aspect-ratio: 4 / 3;",
+              "label": "4:3 Aspect Ratio"
+          },
+          {
+              "value": "aspect-ratio: 1 / 1;",
+              "label": "1:1 Aspect Ratio"
+          },
+          {
+              "value": "aspect-ratio: 3 / 4;",
+              "label": "3:4 Aspect Ratio"
+          },
+          {
+              "value": "aspect-ratio: 16 / 9;",
+              "label": "16:9 Aspect Ratio"
+          },
+          {
+              "value": "height: 100%;",
+              "label": "Auto"
+          }
+          ],
+          "default": "aspect-ratio: 1 / 1;"
+        },
+        {
+          "type": "header",
+          "content": "Background image"
+        },
+        {
+          "type": "image_picker",
+          "id": "dt_image",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mb_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "header",
+          "content": "Overlay"
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay Color",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 1,
+          "step": 0.1,
+          "label": "Overlay Opacity",
+          "default": 0
+        },
+        {
+            "type": "header",
+            "content": "Spacing"
+        },
+        {
+            "type": "select",
+            "id": "spacing",
+            "label": "Padding",
+            "options": [
+            {
+                "value": "basic",
+                "label": "Basic"
+            },
+            {
+                "value": "custom",
+                "label": "Custom"
+            }
+            ],
+            "default": "basic"
+        },
+        {
+            "type": "range",
+            "id": "padding_top",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Top padding",
+            "default": 6,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_bottom",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Bottom padding",
+            "default": 6,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_left",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Left padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_right",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Right padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "text",
+            "id": "dt_padding",
+            "label": "Padding (desktop)",
+            "default": "60px 0px",
+            "visible_if": "{{ block.settings.spacing == 'custom' }}",
+            "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+        },
+        {
+            "type": "text",
+            "id": "mb_padding",
+            "label": "Padding (mobile)",
+            "default": "30px 0px",
+            "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+            "type": "header",
+            "content": "Advanced"
+        },
+        {
+            "type": "checkbox",
+            "id": "dev_mode",
+            "label": "Enable developer mode",
+            "default": false,
+            "info": "Enable dev mode for additional styling and debugging features.",
+        },
+        {
+            "type": "text",
+            "id": "custom_class",
+            "label": "Custom classes",
+            "info": "Apply custom classes to the outer container. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-classes)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        },
+        {
+            "type": "liquid",
+            "id": "css_code",
+            "label": "Custom CSS",
+            "info": "Add custom CSS specific to this block. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-css)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Group (image hover)",
+          "settings": {
+            
+          }
+        }
+      ]
+    }
+    {% endschema %}
+    

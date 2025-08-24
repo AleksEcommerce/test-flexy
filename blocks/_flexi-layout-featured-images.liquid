@@ -1,0 +1,501 @@
+{%- liquid 
+    assign blockid = block.id
+
+    assign bg_color = block.settings.bg_color
+    assign border_color = block.settings.border_color
+    assign has_bg = false
+    assign has_border = false
+    if bg_color != blank and bg_color != 'rgba(0,0,0,0)'
+        assign has_bg = true
+    endif
+    if border_color != blank and border_color != 'rgba(0,0,0,0)'
+        assign has_border = true
+    endif
+  
+    assign spacing = block.settings.spacing
+    assign padding_top = block.settings.padding_top
+    assign padding_bottom = block.settings.padding_bottom
+    assign padding_left = block.settings.padding_left
+    assign padding_right = block.settings.padding_right
+    assign dt_margin = block.settings.dt_margin
+    assign mb_margin = block.settings.mb_margin
+    assign dt_padding = block.settings.dt_padding
+    assign mb_padding = block.settings.mb_padding
+
+    assign image_a = block.settings.image_a
+    assign image_b = block.settings.image_b
+    assign image_c = block.settings.image_c
+    assign border_radius = block.settings.border_radius
+    assign widths = '165, 360, 535, 750, 1070, 1500'
+    assign img_alt_a = image_a.alt | escape
+    assign img_alt_b = image_b.alt | escape
+    assign img_alt_c = image_c.alt | escape
+
+    assign loading_bar_color = block.settings.loading_bar_color
+
+    assign column_ratio = block.settings.column_ratio
+    assign dt_order = block.settings.dt_order
+    assign mb_order = block.settings.mb_order
+    assign align_items = block.settings.align_items
+
+    assign animations_reveal_on_scroll = block.settings.animations_reveal_on_scroll
+
+    assign dev_mode = block.settings.dev_mode
+    assign custom_class = block.settings.custom_class
+    assign css_code = block.settings.css_code
+  -%}
+
+{%- style -%}
+{% if has_bg %}
+#{{ blockid }} {
+  background-color: {{ bg_color }};
+}
+{% endif %}
+{% if has_border %}
+  #{{ blockid }} {
+    border: 1px solid {{ border_color }};
+    border-radius: var(--flexi-card-border-radius);
+  }
+{% endif %}
+{% if spacing == 'basic' %}
+#{{ blockid }} {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+    padding-left: {{ padding_left }}px;
+    padding-right: {{ padding_right }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ blockid }} {
+        padding: {{ dt_padding }};
+        margin: {{ dt_margin }};
+   }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ blockid }} {
+        padding: {{ mb_padding }};
+        margin: {{ mb_margin }};
+    }
+}
+{% endif %}
+#{{ blockid }} .flexi-grid {
+    align-items: {{ align_items }};
+}
+{% if border_radius > 0 %}
+    #{{ blockid }} .flexi-image-block {
+        border-radius: {{ border_radius }}px;
+    }
+{% endif %}
+
+.flexi-featured-images-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  
+  .flexi-featured-img, .flexi-featured-placeholder-img {
+    width: 100%;
+    height: auto;
+    display: none;
+  }
+  
+  .flexi-featured-image-fade {
+    animation: fadein 1s ease-in-out;
+  }
+  
+  @keyframes fadein {
+    from { opacity: 0.9; }
+    to { opacity: 1; }
+  }
+  
+  .flexi-loading-bar-container {
+    width: 90%;
+    height: 3px;
+    background: hsla(0, 0%, 100%, .4);
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+  }
+  
+  .flexi-loading-bar {
+    display: block !important;
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    animation: loading 3s linear infinite;
+  }
+  
+  @keyframes loading {
+    0% { width: 0; }
+    100% { width: 100%; }
+  }
+#{{ blockid }} .flexi-loading-bar {
+    background: {{ loading_bar_color }};
+}
+{% if css_code != blank %}{{ css_code }}{% endif %}
+{%- endstyle -%}
+
+<div id="{{ blockid }}" class="flexi-layout u-grid u-grid-cols-1 u-justify-center u-items-center u-h-full u-w-full u-overflow-hidden {% if dev_mode %}{{ custom_class }}{% endif %}" {{ block.shopify_attributes }}>
+    <div class="flexi-grid u-grid max-md:u-grid-cols-1 {{ column_ratio }} u-justify-center">
+
+        <div class="flexi-featured-images-wrapper flexi-image-block u-flex u-w-full u-h-full u-overflow-hidden
+            {% if dt_order == "right" %}md:u-order-2{% else %}md:u-order-1{% endif %}
+            {% if mb_order == "top" %}u-order-1{% else %}u-order-2{% endif %}
+            {% if animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}
+            ">
+                {% if image_a != blank %}
+                    {{ image_a | image_url: width: 1080 |
+                        image_tag:
+                        widths: widths,
+                        sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+                        class: 'flexi-featured-img mb-size-fix u-w-full u-h-full u-object-cover',
+                        style: "display: block",
+                        alt: img_alt_a }}
+                {% else %}
+                    <div class="flexi-featured-placeholder-img" style="display: block;">
+                        <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="512" height="512" fill=""/>
+                        </svg>
+                    </div> 
+                {% endif %}
+                {% if image_b != blank %}
+                    {{ image_b | image_url: width: 1080 |
+                        image_tag:
+                        widths: widths,
+                        sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+                        class: 'flexi-featured-img mb-size-fix u-w-full u-h-full u-object-cover',
+                        style: "display: none;",
+                        alt: img_alt_b }}
+                {% else %}
+                    <div class="flexi-featured-placeholder-img">
+                        <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="512" height="512" fill=""/>
+                        </svg>
+                    </div> 
+                {% endif %}
+                {% if image_c != blank %}
+                    {{ image_c | image_url: width: 1080 |
+                        image_tag:
+                        widths: widths,
+                        sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+                        class: 'flexi-featured-img mb-size-fix u-w-full u-h-full u-object-cover',
+                        style: "display: none;",
+                        alt: img_alt_c }}
+                {% else %}
+                    <div class="flexi-featured-placeholder-img">
+                        <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="512" height="512" fill=""/>
+                        </svg>
+                    </div> 
+                {% endif %}
+
+                <div class="flexi-loading-bar-container">
+                    <div class="flexi-loading-bar"></div>
+                </div>
+        </div>
+        
+        <div class="flexi-layout-container
+            {% if dt_order == "right" %}md:u-order-1{% else %}md:u-order-2{% endif %}
+            {% if mb_order == "top" %}u-order-2{% else %}u-order-1{% endif %}
+            {% if animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}
+        ">
+            {% content_for 'blocks' %}
+        </div>
+
+    </div>
+</div>
+
+{% javascript %}
+    document.addEventListener('DOMContentLoaded', function() {
+        let images = document.querySelectorAll('.flexi-featured-img, .flexi-featured-placeholder-img');
+        let currentIndex = 0;
+    
+        images[0].style.display = 'block';
+    
+        function showNextImage() {
+        images[currentIndex].style.display = 'none'; 
+        images[currentIndex].classList.remove('flexi-featured-image-fade');
+    
+        currentIndex = (currentIndex + 1) % images.length;
+        images[currentIndex].style.display = 'block';
+        images[currentIndex].classList.add('flexi-featured-image-fade'); 
+    
+        let loadingBar = document.querySelector('.flexi-loading-bar');
+        loadingBar.style.animation = 'none';
+        loadingBar.offsetHeight;
+        loadingBar.style.animation = '';
+        }
+    
+        setInterval(showNextImage, 3000);
+    });
+{% endjavascript %}
+    
+    {% schema %}
+    {
+      "name": "Layout (featured images)",
+      "tag": null,
+      "blocks": [{ "type": "_flexi-group" }],
+      "settings": [
+        {
+            "type": "header",
+            "content": "Images"
+        },
+        {
+            "type": "image_picker",
+            "id": "image_a",
+            "label": "First image"
+        },
+        {
+            "type": "image_picker",
+            "id": "image_b",
+            "label": "Second image"
+        },
+        {
+            "type": "image_picker",
+            "id": "image_c",
+            "label": "Third image"
+        },
+        {
+            "type": "range",
+            "id": "border_radius",
+            "min": 0,
+            "max": 200,
+            "step": 2,
+            "unit": "px",
+            "label": "Border radius",
+            "default": 0
+        },
+        {
+            "type": "header",
+            "content": "Columns"
+        },
+        {
+            "type": "checkbox",
+            "id": "column_settings",
+            "label": "Show column settings",
+            "default": false
+        },
+        {
+            "type": "select",
+            "id": "column_ratio",
+            "label": "Column ratio",
+            "info": "Choose a column ratio, and then add your content in a group block.",
+            "default": "md-u-grid-cols-50-50",
+            "options": [
+              { "value": "md-u-grid-cols-80-20", "label": "80% / 20%" },
+              { "value": "md-u-grid-cols-70-30", "label": "70% / 30%" },
+              { "value": "md-u-grid-cols-60-40", "label": "60% / 40%" },
+              { "value": "md-u-grid-cols-50-50", "label": "50% / 50%" },
+              { "value": "md-u-grid-cols-40-60", "label": "40% / 60%" },
+              { "value": "md-u-grid-cols-30-70", "label": "30% / 70%" },
+              { "value": "md-u-grid-cols-20-80", "label": "20% / 80%" }
+            ],
+            "visible_if": "{{ block.settings.column_settings == true }}"
+        },
+        {
+            "type": "select",
+            "id": "dt_order",
+            "label": "Desktop image order",
+            "default": "left",
+            "options": [
+                {
+                    "value": "left",
+                    "label": "Left"
+                },
+                {
+                    "value": "right",
+                    "label": "Right"
+                }
+            ],
+            "visible_if": "{{ block.settings.column_settings == true }}"
+        },
+        {
+            "type": "select",
+            "id": "mb_order",
+            "label": "Mobile image order",
+            "default": "top",
+            "options": [
+                {
+                    "value": "top",
+                    "label": "Top"
+                },
+                {
+                    "value": "bottom",
+                    "label": "Bottom"
+                }
+            ],
+            "visible_if": "{{ block.settings.column_settings == true }}"
+        },
+        {
+            "type": "select",
+            "id": "align_items",
+            "label": "Align items",
+            "info": "Desktop only",
+            "options": [
+                {
+                    "value": "start",
+                    "label": "Top"
+                },
+                {
+                    "value": "center",
+                    "label": "Center"
+                },
+                {
+                    "value": "end",
+                    "label": "Bottom"
+                }
+            ],
+            "default": "center",
+            "visible_if": "{{ block.settings.column_settings == true }}"
+        },
+        {
+            "type": "header",
+            "content": "Colors"
+        },
+        {
+            "type": "color",
+            "id": "loading_bar_color",
+            "label": "Loading bar color",
+            "default": "#121212"
+        },
+        {
+            "type": "color",
+            "id": "bg_color",
+            "label": "Background color"
+        },
+        {
+            "type": "color",
+            "id": "border_color",
+            "label": "Border color"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "select",
+          "id": "spacing",
+          "label": "Padding",
+          "options": [
+            {
+              "value": "basic",
+              "label": "Basic"
+            },
+            {
+              "value": "custom",
+              "label": "Custom"
+            }
+          ],
+          "default": "basic"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "label": "Top padding",
+          "default": 6,
+          "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "label": "Bottom padding",
+          "default": 6,
+          "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_left",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Left padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_right",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Right padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+          "type": "text",
+          "id": "dt_padding",
+          "label": "Padding (desktop)",
+          "default": "60px 0px",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}",
+          "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+        },
+        {
+          "type": "text",
+          "id": "mb_padding",
+          "label": "Padding (mobile)",
+          "default": "30px 0px",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+          "type": "text",
+          "id": "dt_margin",
+          "label": "Margin (desktop)",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+          "type": "text",
+          "id": "mb_margin",
+          "label": "Margin (mobile)",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+            "type": "header",
+            "content": "Advanced"
+        },
+        {
+            "type": "checkbox",
+            "id": "animations_reveal_on_scroll",
+            "label": "Animate section",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "dev_mode",
+            "label": "Enable developer mode",
+            "default": false,
+            "info": "Enable dev mode for additional styling and debugging features.",
+        },
+        {
+            "type": "text",
+            "id": "custom_class",
+            "label": "Custom classes",
+            "info": "Apply custom classes to the outer container. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-classes)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        },
+        {
+            "type": "liquid",
+            "id": "css_code",
+            "label": "Custom CSS",
+            "info": "Add custom CSS specific to this block. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-css)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Layout (featured images)"
+        }
+      ]
+    }
+    {% endschema %}

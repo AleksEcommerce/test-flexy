@@ -1,0 +1,554 @@
+<!-- /sections/flexi-hero-with-blocks.liquid -->
+<!-- Brandon Landgraff - Flexi Studio -->
+
+{%- liquid
+    assign sectionid = section.id
+
+    assign column_ratio = section.settings.column_ratio
+    assign dt_order = section.settings.dt_order
+    assign mb_order = section.settings.mb_order
+
+    assign content_type = section.settings.content_type
+    assign video_file = section.settings.video_file
+    assign image = section.settings.image
+
+    if section.index <= 3
+        assign loading_strategy = 'eager'
+        assign fetch_priority = 'high'
+    else
+        assign loading_strategy = 'lazy'
+        assign fetch_priority = 'auto'
+    endif
+
+    assign widths = '165, 360, 535, 750, 1070, 1500'
+    assign img_alt = image.alt | escape
+
+    assign spacing = section.settings.spacing
+    if spacing == 'custom'
+      assign dt_padding = section.settings.dt_padding
+      assign mb_padding = section.settings.mb_padding
+      assign dt_height = section.settings.dt_height | default: 'auto'
+      assign mb_height = section.settings.mb_height | default: 'auto'
+    elsif spacing == 'basic'
+      assign padding_top = section.settings.padding_top
+      assign padding_bottom = section.settings.padding_bottom
+    endif
+
+    assign page_width = section.settings.page_width
+    if page_width == 'fixed'
+      assign width = section.settings.width
+    elsif page_width == 'custom'
+      assign page_width_class = section.settings.page_width_class
+    endif
+
+    assign animations_reveal_on_scroll = section.settings.animations_reveal_on_scroll
+    assign global_css = section.settings.global_css
+    assign custom_class = section.settings.custom_class
+  -%}
+
+{% if global_css == true %}
+  {{ 'flexi-tailwind.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% style %}
+{% if spacing == 'basic' %}
+#{{ sectionid }} {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ sectionid }} {
+        padding: {{ dt_padding }};
+        height: {{ dt_height }};
+   }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ sectionid }} {
+        padding: {{ mb_padding }};
+        height: {{ mb_height }};
+    }
+}
+{% endif %}
+{% if page_width == 'fixed' %}
+  #{{ sectionid }} .flexi-section-wrapper {
+      max-width: {{ width }}px;
+      padding: 0px 20px;
+  }
+{% elsif page_width == 'full' %}
+  #{{ sectionid }} .flexi-section-wrapper {
+      max-width: 100%;
+  }
+{% endif %}
+{% endstyle %}
+
+{% capture hero_video %}
+        {% if video_file != blank %}
+                {{
+                  video_file
+                  | video_tag:
+                    image_size: '1100x',
+                    autoplay: true,
+                    loop: true,
+                    controls: false,
+                    muted: true,
+                    class: 'u-w-full u-h-full u-object-cover'
+                }}
+        {% else %}
+                <video 
+                    autoplay muted playsInline loop preload="none" 
+                    class="u-w-full u-h-full u-object-cover">
+                    <source src="https://cdn.shopify.com/videos/c/o/v/e22c9e96a949493b983add70cb9d32d4.mp4" type="video/mp4">
+                </video>
+        {% endif %}    
+{% endcapture %}
+
+{% capture hero_image %}
+    {% if image != blank %}
+        {{ image | image_url: width: 1080 |
+            image_tag:
+            widths: widths,
+            sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+            class: 'u-block u-w-full u-h-full u-object-cover',
+            loading: loading_strategy, 
+            fetchpriority: fetch_priority,
+            alt: img_alt }}
+    {% else %}
+        <svg id="flexi-image-placeholder" width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="512" height="512" fill=""/>
+        </svg> 
+    {% endif %}
+{% endcapture %}
+
+<section id="{{ section.id }}" class="flexi-hero-video flexi-section flexi-library {{ custom_class }}">
+    <div class="flex-hero-grid u-grid max-md:u-grid-cols-1 {{ column_ratio }} u-justify-center {% if page_width == 'custom' %}{{ page_width_class }}{% endif %}">
+
+        <div class="flexi-image-block u-flex u-w-full u-h-full u-overflow-hidden
+            {% if dt_order == "right" %}md:u-order-2{% else %}md:u-order-1{% endif %}
+            {% if mb_order == "top" %}u-order-1{% else %}u-order-2{% endif %}
+            ">
+            {% if content_type == 'video' %}
+                {{ hero_video }}
+            {% elsif content_type == 'image' %}
+                {{ hero_image }}
+            {% endif %}
+        </div>
+
+        <div class="flexi-section-container
+            {% if dt_order == "right" %}md:u-order-1{% else %}md:u-order-2{% endif %}
+            {% if mb_order == "top" %}u-order-2{% else %}u-order-1{% endif %}
+        ">
+            <div class="u-flex u-flex-col u-gap-2 u-justify-center u-items-center u-w-full u-h-full u-m-auto u-relative u-z-[2] {% if animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+                {% content_for 'blocks' %}
+            </div>
+        </div>
+
+    </div>
+</section>
+  
+  {% schema %}
+  {
+    "name": "Hero with blocks",
+    "class": "flexi-hero-with-blocks",
+    "settings": [
+        {
+            "type": "header",
+            "content": "Content"
+        },
+        {
+            "type": "select",
+            "id": "content_type",
+            "label": "Content type",
+            "default": "image",
+            "options": [
+                {
+                    "value": "image",
+                    "label": "Image"
+                },
+                {
+                    "value": "video",
+                    "label": "Video"
+                }
+            ]
+        },
+        {
+            "type": "video",
+            "id": "video_file",
+            "label": "Video",
+            "info": "Add a MP4 video to your files. Then add the link here.",
+            "visible_if": "{{ section.settings.content_type == 'video' }}"
+        },
+        {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image",
+            "visible_if": "{{ section.settings.content_type == 'image' }}"
+        },
+        {
+            "type": "header",
+            "content": "Columns"
+        },
+        {
+          "type": "checkbox",
+          "id": "adjust_colun_ratio",
+          "label": "Adjust column settings",
+          "default": false
+        },
+        {
+            "type": "select",
+            "id": "column_ratio",
+            "label": "Column ratio",
+            "info": "Choose a column ratio, and then add your content in a group block.",
+            "default": "md-u-grid-cols-50-50",
+            "options": [
+              { "value": "md-u-grid-cols-80-20", "label": "80% / 20%" },
+              { "value": "md-u-grid-cols-70-30", "label": "70% / 30%" },
+              { "value": "md-u-grid-cols-60-40", "label": "60% / 40%" },
+              { "value": "md-u-grid-cols-50-50", "label": "50% / 50%" },
+              { "value": "md-u-grid-cols-40-60", "label": "40% / 60%" },
+              { "value": "md-u-grid-cols-30-70", "label": "30% / 70%" },
+              { "value": "md-u-grid-cols-20-80", "label": "20% / 80%" }
+            ],
+            "visible_if": "{{ section.settings.adjust_colun_ratio == true }}"
+        },
+        {
+            "type": "select",
+            "id": "dt_order",
+            "label": "Content order (desktop)",
+            "default": "left",
+            "options": [
+                {
+                    "value": "left",
+                    "label": "Left"
+                },
+                {
+                    "value": "right",
+                    "label": "Right"
+                }
+            ],
+            "visible_if": "{{ section.settings.adjust_colun_ratio == true }}"
+        },
+        {
+            "type": "select",
+            "id": "mb_order",
+            "label": "Content order (mobile)",
+            "default": "top",
+            "options": [
+                {
+                    "value": "top",
+                    "label": "Top"
+                },
+                {
+                    "value": "bottom",
+                    "label": "Bottom"
+                }
+            ],
+            "visible_if": "{{ section.settings.adjust_colun_ratio == true }}"
+        },
+      {
+        "type": "header",
+        "content": "Spacing"
+      },
+      {
+        "type": "select",
+        "id": "spacing",
+        "label": "Padding",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "custom",
+            "label": "Custom"
+          }
+        ],
+        "default": "basic"
+      },
+      {
+        "type": "range",
+        "id": "padding_top",
+        "min": 0,
+        "max": 96,
+        "step": 2,
+        "unit": "px",
+        "label": "Top padding",
+        "default": 6,
+        "visible_if": "{{ section.settings.spacing == 'basic' }}"
+      },
+      {
+        "type": "range",
+        "id": "padding_bottom",
+        "min": 0,
+        "max": 96,
+        "step": 2,
+        "unit": "px",
+        "label": "Bottom padding",
+        "default": 6,
+        "visible_if": "{{ section.settings.spacing == 'basic' }}"
+      },
+      {
+        "type": "text",
+        "id": "dt_height",
+        "label": "Height (desktop)",
+        "default": "auto",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}"
+      },
+      {
+        "type": "text",
+        "id": "mb_height",
+        "label": "Height (mobile)",
+        "default": "auto",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}"
+      },
+      {
+        "type": "text",
+        "id": "dt_padding",
+        "label": "Padding (desktop)",
+        "default": "60px 0px",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}",
+        "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+      },
+      {
+        "type": "text",
+        "id": "mb_padding",
+        "label": "Padding (mobile)",
+        "default": "30px 0px",
+        "visible_if": "{{ section.settings.spacing == 'custom' }}"
+      },
+      {
+        "type": "header",
+        "content": "Width"
+      },
+      {
+        "type": "select",
+        "id": "page_width",
+        "label": "Page width",
+        "options": [
+          {
+            "value": "fixed",
+            "label": "Fixed"
+          },
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "custom",
+            "label": "Custom"
+          }
+        ],
+        "default": "fixed"
+      },
+      {
+        "type": "text",
+        "id": "page_width_class",
+        "label": "Page width class",
+        "default": "section",
+        "info": "Add the theme page width class to override the horizontal spacing. For example, horizon uses 'section' (without quotes).",
+        "visible_if": "{{ section.settings.page_width == 'custom' }}"
+      },
+      {
+        "type": "range",
+        "id": "width",
+        "min": 320,
+        "max": 1440,
+        "step": 20,
+        "unit": "px",
+        "label": "Max width",
+        "default": 1080,
+        "visible_if": "{{ section.settings.page_width == 'fixed' }}"
+      },
+      {
+        "type": "header",
+        "content": "Advanced"
+      },
+      {
+        "type": "checkbox",
+        "id": "animations_reveal_on_scroll",
+        "label": "Animate section",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dev_mode",
+        "label": "Enable developer mode",
+        "default": false,
+        "info": "Enable dev mode for additional styling and debugging features.",
+      },
+      {
+        "type": "checkbox",
+        "id": "global_css",
+        "label": "Use global CSS",
+        "default": true,
+        "info": "Uncheck if you import the global CSS separately in your theme.",
+        "visible_if": "{{ section.settings.dev_mode == true }}"
+      },
+      {
+        "type": "text",
+        "id": "custom_class",
+        "label": "Custom class",
+        "info": "Add custom classes to add your own css styles.",
+        "visible_if": "{{ section.settings.dev_mode == true }}"
+      }
+    ],
+    "blocks": [{ "type": "_flexi-layout" }],
+    "presets": [
+      {
+        "name": "Hero with blocks",
+        "category": "Flexi Sections",
+        "settings": {
+          "content_type": "image",
+          "adjust_colun_ratio": false,
+          "column_ratio": "md-u-grid-cols-50-50",
+          "dt_order": "left",
+          "mb_order": "top",
+          "spacing": "basic",
+          "padding_top": 60,
+          "padding_bottom": 60,
+          "dt_height": "auto",
+          "mb_height": "auto",
+          "dt_padding": "60px 0px",
+          "mb_padding": "30px 0px",
+          "page_width": "fixed",
+          "page_width_class": "page-width",
+          "width": 1080,
+          "animations_reveal_on_scroll": true,
+          "dev_mode": true,
+          "global_css": true,
+          "custom_class": "full-width"
+        },
+        "blocks": [
+          {
+            "type": "_flexi-layout",
+            "settings": {
+              "bg_color": "",
+              "border_color": "",
+              "height": "full",
+              "spacing": "custom",
+              "padding_top": 0,
+              "padding_bottom": 0,
+              "padding_left": 0,
+              "padding_right": 0,
+              "dt_padding": "4rem",
+              "mb_padding": "2rem",
+              "dt_margin": "0px",
+              "mb_margin": "0px",
+              "dev_mode": false,
+              "custom_class": "",
+              "css_code": ""
+            },
+            "blocks": [
+              {
+                "type": "_flexi-group",
+                "settings": {
+                  "dt_flex": "column",
+                  "dt_gap": 12,
+                  "dt_align_items": "start",
+                  "dt_justify_content": "start",
+                  "dt_column_alignment": "start",
+                  "adjust_mobile_layout": false,
+                  "mb_flex": "column",
+                  "mb_gap": 12,
+                  "mb_align_items": "start",
+                  "mb_justify_content": "start",
+                  "mb_column_alignment": "start",
+                  "width": "full",
+                  "max_width": 2400,
+                  "spacing": "basic",
+                  "padding_top": 6,
+                  "padding_bottom": 6,
+                  "padding_left": 0,
+                  "padding_right": 0,
+                  "dt_padding": "0px",
+                  "mb_padding": "0px",
+                  "dev_mode": false,
+                  "custom_class": "",
+                  "css_code": ""
+                },
+                "blocks": [
+                  {
+                    "type": "flexi-block-heading",
+                    "settings": {
+                      "heading": "Big, Large Heading",
+                      "text_align": "left",
+                      "font_color": "#000000",
+                      "type": "h1",
+                      "width": "fit",
+                      "max_width": 2400,
+                      "spacing": "basic",
+                      "padding_top": 0,
+                      "padding_bottom": 0,
+                      "padding_left": 0,
+                      "padding_right": 0,
+                      "dt_padding": "60px 0px",
+                      "mb_padding": "30px 0px",
+                      "dev_mode": false,
+                      "custom_class": "",
+                      "block_class": "flexi-heading u-m-0 u-p-0",
+                      "css_code": ""
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "type": "flexi-group",
+                    "settings": {
+                      "dt_flex": "row",
+                      "dt_gap": 12,
+                      "dt_align_items": "center",
+                      "dt_justify_content": "start",
+                      "dt_column_alignment": "start",
+                      "adjust_mobile_layout": false,
+                      "mb_flex": "row",
+                      "mb_gap": 12,
+                      "mb_align_items": "center",
+                      "mb_justify_content": "start",
+                      "mb_column_alignment": "start",
+                      "width": "full",
+                      "max_width": 456,
+                      "spacing": "basic",
+                      "padding_top": 0,
+                      "padding_bottom": 0,
+                      "padding_left": 0,
+                      "padding_right": 0,
+                      "dt_padding": "60px 0px",
+                      "mb_padding": "30px 0px",
+                      "dev_mode": false,
+                      "custom_class": "",
+                      "css_code": ""
+                    },
+                    "blocks": [
+                      {
+                        "type": "flexi-block-description",
+                        "settings": {
+                          "description": "<p>This is a great sport to share what makes your brand or offer unique. Keep it friendly and helpful to build trust with your visitor.</p>",
+                          "text_align": "left",
+                          "font_color": "#000000",
+                          "font_size": "p-large",
+                          "width": "fit",
+                          "max_width": 2400,
+                          "spacing": "basic",
+                          "padding_top": 0,
+                          "padding_bottom": 0,
+                          "padding_left": 0,
+                          "padding_right": 0,
+                          "dt_padding": "0px 0px",
+                          "mb_padding": "0px 0px",
+                          "dev_mode": false,
+                          "custom_class": "",
+                          "block_class": "flexi-description u-m-0 u-p-0",
+                          "css_code": ""
+                        },
+                        "blocks": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}

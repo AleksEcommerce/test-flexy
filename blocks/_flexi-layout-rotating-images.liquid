@@ -1,0 +1,478 @@
+{%- liquid 
+    assign blockid = block.id
+  
+    assign spacing = block.settings.spacing
+    assign padding_top = block.settings.padding_top
+    assign padding_bottom = block.settings.padding_bottom
+    assign padding_left = block.settings.padding_left
+    assign padding_right = block.settings.padding_right
+    assign dt_margin = block.settings.dt_margin
+    assign mb_margin = block.settings.mb_margin
+    assign dt_padding = block.settings.dt_padding
+    assign mb_padding = block.settings.mb_padding
+
+    assign arrows_position = block.settings.arrows_position
+    assign arrows_visibility = block.settings.arrows_visibility
+    assign arrow_bg_color = block.settings.arrow_bg_color
+    assign arrow = block.settings.arrow
+
+    assign loop = block.settings.loop
+    assign draggable = block.settings.draggable
+    assign auto_play = block.settings.auto_play
+    assign auto_play_duration = block.settings.auto_play_duration
+    assign auto_play_pause = block.settings.auto_play_pause
+
+    assign dev_mode = block.settings.dev_mode
+    assign custom_class = block.settings.custom_class
+    assign css_code = block.settings.css_code
+  -%}
+
+{%- style -%}
+@media only screen and (min-width: 768px) {
+     #{{ blockid }} {
+        padding: {{ dt_padding }};
+    }
+}
+@media only screen and (max-width: 768px) {
+    #{{ blockid }} {
+        padding: {{ mb_padding }};
+    }
+}
+{% if spacing == 'basic' %}
+#{{ blockid }} {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+    padding-left: {{ padding_left }}px;
+    padding-right: {{ padding_right }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ blockid }} {
+        padding: {{ dt_padding }};
+        margin: {{ dt_margin }};
+   }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ blockid }} {
+        padding: {{ mb_padding }};
+        margin: {{ mb_margin }};
+    }
+}
+{% endif %}
+/* SLIDER CSS */
+.blaze-track-wrapper {
+    overflow: hidden;
+}
+.flexi-blaze-rotating-images {
+    --slides-to-show: 1;
+}
+@media only screen and (max-width: 900px) {
+    .flexi-blaze-rotating-images {
+        --slides-to-show: 1;
+    }
+}
+@media only screen and (max-width: 500px) {
+    .flexi-blaze-rotating-images {
+        --slides-to-show: 1;
+    }
+}
+
+/* ADJUSTABLE ARROWS */
+.adjustable-arrow-controls {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+}
+{% if arrows_position == 'top'  %}
+  #{{ blockid }} .blaze-wrapper-top {
+      padding: 1.5rem;
+      margin: 0px;
+  }
+{% endif %}
+{% if arrows_position == 'middle' %}
+    #{{ blockid }} .adjustable-arrow-controls {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        justify-content: space-between;
+        padding: 0px 24px;
+        opacity: .9;
+    }
+{% endif %}
+{% if arrows_position == 'bottom-left'  %}
+    #{{ blockid }} .adjustable-arrow-controls {
+        padding: 1.5rem;
+        justify-content: start;
+    }
+{% endif %}
+{% if arrows_position == 'bottom-center' %}
+    #{{ blockid }} .adjustable-arrow-controls {
+        padding: 1.5rem;
+        justify-content: center;
+    }
+{% endif %}
+{% if arrows_position == 'bottom-right' %}
+    #{{ blockid }} .adjustable-arrow-controls {
+        padding: 1.5rem;
+        justify-content: end;
+    }
+{% endif %}
+
+#{{ blockid }} .blaze-next,
+#{{ blockid }} .blaze-prev {
+    background-color: {{ arrow_bg_color }};
+}
+{% if css_code != blank %}{{ css_code }}{% endif %}
+{%- endstyle -%}
+
+<div id="{{ blockid }}" class="flexi-layout-slider u-grid u-grid-cols-1 u-justify-center u-items-center u-h-full u-w-full {% if dev_mode %}{{ custom_class }}{% endif %}" {{ block.shopify_attributes }}>
+    <div class="flexi-blaze-rotating-images blaze-slider"
+        data-blaze-loop="{{ loop }}"
+        data-blaze-draggable="{{ draggable }}"
+        data-blaze-autoplay="{{ auto_play }}"
+        data-blaze-autoplay-duration="{{ auto_play_duration }}"
+        data-blaze-autoplay-pause="{{ auto_play_pause }}" 
+    >
+        <div class="blaze-container">
+
+          {% if arrows_visibility != 'u-hide-all' %}
+            {% if arrows_position == 'top' %}
+              <div class="blaze-wrapper-top">
+                  <div class="arrow-controls {{ arrows_visibility }}">
+                      <button class="blaze-prev">
+                        {{ arrow }}
+                      </button>
+                      <button class="blaze-next">
+                        {{ arrow }}
+                      </button>
+                  </div>
+              </div>
+            {% endif %}
+          {% endif %}
+
+          <div class="blaze-track-wrapper">
+              <div class="blaze-track">
+                  {% content_for 'blocks' %}
+              </div>
+          </div>
+
+          {% if arrows_visibility != 'u-hide-all' %}
+            {% if arrows_position != 'top' %}
+                <div class="adjustable-arrow-controls {{ arrows_visibility }}">
+                    <button class="blaze-prev">
+                        {{ arrow }}
+                    </button>
+                    <button class="blaze-next">
+                        {{ arrow }}
+                    </button>
+                </div>
+            {% endif %}
+          {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% javascript %}
+document.addEventListener('DOMContentLoaded', function () {
+  function initBlazeSliders(target = document) {
+    target.querySelectorAll('.flexi-blaze-rotating-images').forEach((el) => {
+      const parent = el.parentNode;
+      const clone = el.cloneNode(true);
+      parent.replaceChild(clone, el);
+
+      const loop = clone.dataset.blazeLoop === 'true';
+      const draggable = clone.dataset.blazeDraggable === 'true';
+      const autoplay = clone.dataset.blazeAutoplay === 'true';
+      const autoplayDuration = parseFloat(clone.dataset.blazeAutoplayDuration) || 2000;
+      const autoplayPause = clone.dataset.blazeAutoplayPause === 'true';
+
+      new BlazeSlider(clone, {
+        all: {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+          transitionDuration: 200,
+          slideGap: '0px',
+          loop: loop,
+          draggable: draggable,
+          autoplayInterval: autoplayDuration,
+          enableAutoplay: autoplay,
+          stopAutoplayOnInteraction: autoplayPause,
+          prevArrow: el.querySelector('.blaze-prev'), 
+          nextArrow: el.querySelector('.blaze-next'), 
+        },
+      });
+    });
+  }
+
+  initBlazeSliders();
+
+  document.addEventListener('shopify:section:load', function (event) {
+    initBlazeSliders(event.target);
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      initBlazeSliders();
+    }, 300);
+  });
+});
+{% endjavascript %}
+    
+    {% schema %}
+    {
+      "name": "Layout (Rotating images)",
+      "tag": null,
+      "blocks": [{ "type": "_flexi-group-image" }],
+      "settings": [
+        {
+            "type": "header",
+            "content": "Slider"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_slider_settings",
+          "label": "Show slider settings",
+          "default": false
+        },
+        {
+            "type": "checkbox",
+            "id": "loop",
+            "label": "Loop",
+            "default": true,
+            "visible_if": "{{ block.settings.show_slider_settings == true }}"
+        },
+        {
+            "type": "checkbox",
+            "id": "auto_play",
+            "label": "Enable auto play",
+            "info": "Loop needs to be set to be enabled.",
+            "default": true,
+            "visible_if": "{{ block.settings.show_slider_settings == true }}"
+        },
+        {
+            "type": "text",
+            "id": "auto_play_duration",
+            "label": "Auto play duration (milliseconds)",
+            "default": "2000",
+            "visible_if": "{{ block.settings.show_slider_settings == true }}"
+        },
+        {
+            "type": "checkbox",
+            "id": "auto_play_pause",
+            "label": "Pause auto play on interaction",
+            "info": "On interaction auto play will pause.",
+            "default": false,
+            "visible_if": "{{ block.settings.show_slider_settings == true }}"
+        },
+        {
+            "type": "checkbox",
+            "id": "draggable",
+            "label": "Draggable",
+            "default": true,
+            "visible_if": "{{ block.settings.show_slider_settings == true }}"
+        },
+        {
+            "type": "header",
+            "content": "Arrows"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow_settings",
+          "label": "Show arrow settings",
+          "default": false
+        },
+        {
+            "type": "select",
+            "id": "arrows_position",
+            "label": "Arrows position",
+            "default": "top",
+            "options": [
+              {
+                "value": "top",
+                "label": "Top"
+              },
+              {
+                "value": "middle",
+                "label": "Middle"
+              },
+              {
+                "value": "bottom-left",
+                "label": "Bottom left"
+              },
+              {
+                "value": "bottom-center",
+                "label": "Bottom center"
+              },
+              {
+                "value": "bottom-right",
+                "label": "Bottom right"
+              }
+            ],
+            "visible_if": "{{ block.settings.show_arrow_settings == true }}"
+        },
+        {
+            "type": "html",
+            "id": "arrow",
+            "label": "Arrow",
+            "default": "<svg width=\"16\" height=\"16\" viewbox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M6 1L12.2929 7.29289C12.6834 7.68342 12.6834 8.31658 12.2929 8.70711L6 15\" stroke=\"#787878\" stroke-width=\"1.5\" stroke-linecap=\"round\"></path>\n</svg>",
+            "visible_if": "{{ block.settings.show_arrow_settings == true }}"
+        },
+        {
+            "type": "color",
+            "id": "arrow_bg_color",
+            "label": "Arrow background color",
+            "default": "#f5f5f5",
+            "visible_if": "{{ block.settings.show_arrow_settings == true }}"
+        },
+        {
+            "type": "select",
+            "id": "arrows_visibility",
+            "label": "Arrows visible on",
+            "default": "u-hide-mobile",
+            "options": [
+              {
+                "value": "u-hide-none",
+                "label": "All Screens"
+              },
+              {
+                "value": "u-hide-all",
+                "label": "No Screens"
+              },
+              {
+                "value": "u-hide-desktop",
+                "label": "Mobile"
+              },
+              {
+                "value": "u-hide-mobile",
+                "label": "Desktop"
+              }
+            ],
+            "visible_if": "{{ block.settings.show_arrow_settings == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "select",
+          "id": "spacing",
+          "label": "Padding",
+          "options": [
+            {
+              "value": "basic",
+              "label": "Basic"
+            },
+            {
+              "value": "custom",
+              "label": "Custom"
+            }
+          ],
+          "default": "basic"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "label": "Top padding",
+          "default": 6,
+          "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "label": "Bottom padding",
+          "default": 6,
+          "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_left",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Left padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_right",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Right padding",
+            "default": 0,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+          "type": "text",
+          "id": "dt_padding",
+          "label": "Padding (desktop)",
+          "default": "60px 0px",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}",
+          "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+        },
+        {
+          "type": "text",
+          "id": "mb_padding",
+          "label": "Padding (mobile)",
+          "default": "30px 0px",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+          "type": "text",
+          "id": "dt_margin",
+          "label": "Margin (desktop)",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+          "type": "text",
+          "id": "mb_margin",
+          "label": "Margin (mobile)",
+          "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+            "type": "header",
+            "content": "Advanced"
+        },
+        {
+            "type": "checkbox",
+            "id": "dev_mode",
+            "label": "Enable developer mode",
+            "default": false,
+            "info": "Enable dev mode for additional styling and debugging features.",
+        },
+        {
+            "type": "text",
+            "id": "custom_class",
+            "label": "Custom classes",
+            "info": "Apply custom classes to the outer container. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-classes)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        },
+        {
+            "type": "liquid",
+            "id": "css_code",
+            "label": "Custom CSS",
+            "info": "Add custom CSS specific to this block. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-css)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Layout (Rotating images)"
+        }
+      ]
+    }
+    {% endschema %}

@@ -1,0 +1,325 @@
+{%- liquid 
+    assign blockid = block.id
+  
+    assign spacing = block.settings.spacing
+    if spacing == 'custom'
+      assign dt_padding = block.settings.dt_padding
+      assign mb_padding = block.settings.mb_padding
+    elsif spacing == 'basic'
+      assign padding_top = block.settings.padding_top
+      assign padding_bottom = block.settings.padding_bottom
+      assign padding_left = block.settings.padding_left
+      assign padding_right = block.settings.padding_right
+    endif
+
+    assign bg_color = block.settings.bg_color
+    assign border_color = block.settings.border_color
+    assign has_bg = false
+    assign has_border = false
+    if bg_color != blank and bg_color != 'rgba(0,0,0,0)'
+        assign has_bg = true
+    endif
+    if border_color != blank and border_color != 'rgba(0,0,0,0)'
+        assign has_border = true
+    endif
+
+    assign image = block.settings.image
+    assign border_radius = block.settings.border_radius
+
+    if block.index <= 3
+        assign loading_strategy = 'eager'
+        assign fetch_priority = 'high'
+    else
+        assign loading_strategy = 'lazy'
+        assign fetch_priority = 'auto'
+    endif
+
+    assign widths = '165, 360, 535, 750, 1070, 1500'
+    assign img_alt = image.alt | escape
+
+    assign column_ratio = block.settings.column_ratio
+    assign dt_order = block.settings.dt_order
+    assign mb_order = block.settings.mb_order
+    assign align_items = block.settings.align_items
+
+    assign dev_mode = block.settings.dev_mode
+    assign custom_class = block.settings.custom_class
+    assign css_code = block.settings.css_code
+  -%}
+
+{%- style -%}
+{% if has_bg %}
+#{{ blockid }} {
+  background-color: {{ bg_color }};
+}
+{% endif %}
+{% if has_border %}
+  #{{ blockid }} {
+    border: 1px solid {{ border_color }};
+    border-radius: var(--flexi-card-border-radius);
+  }
+{% endif %}
+{% if spacing == 'basic' %}
+#{{ blockid }} {
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+    padding-left: {{ padding_left }}px;
+    padding-right: {{ padding_right }}px;
+}
+{% elsif spacing == 'custom' %}
+@media only screen and (min-width: 768px) {
+    #{{ blockid }} {
+        padding: {{ dt_padding }};
+    }
+}
+@media only screen and (max-width: 767.8px) {
+    #{{ blockid }} {
+        padding: {{ mb_padding }};
+    }
+}
+{% endif %}
+#{{ blockid }} .flexi-grid {
+    align-items: {{ align_items }};
+}
+{% if border_radius > 0 %}
+    #{{ blockid }} .flexi-image-block {
+        border-radius: {{ border_radius }}px;
+    }
+{% endif %}
+{% if css_code != blank %}{{ css_code }}{% endif %}
+{%- endstyle -%}
+
+<div id="{{ blockid }}" class="flexi-group-content-card flexi-group u-grid u-grid-cols-1 u-justify-center u-items-center u-h-full u-w-full u-overflow-hidden {% if dev_mode %}{{ custom_class }}{% endif %}" {{ block.shopify_attributes }}>
+    <div class="flexi-group-wrapper flexi-grid u-grid max-md:u-grid-cols-1 {{ column_ratio }} u-justify-center">
+
+        <div class="flexi-image-block u-flex u-w-full u-h-full u-overflow-hidden
+            {% if dt_order == "right" %}md:u-order-2{% else %}md:u-order-1{% endif %}
+            {% if mb_order == "top" %}u-order-1{% else %}u-order-2{% endif %}
+            ">
+                {% if image != blank %}
+                    {{ image | image_url: width: 1080 |
+                        image_tag:
+                        widths: widths,
+                        sizes: '(min-width: 1000px) 760px, (min-width: 800px) calc(100vw - 380px), (min-width: 400px) 298px, 78.75vw',
+                        class: 'u-block u-w-full u-h-full u-object-cover',
+                        loading: loading_strategy, 
+                        fetchpriority: fetch_priority,
+                        alt: img_alt }}
+                {% else %}
+                    <svg id="flexi-image-placeholder" width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="512" height="512" fill=""/>
+                    </svg> 
+                {% endif %}
+        </div>
+        
+        <div class="flexi-group-container
+            {% if dt_order == "right" %}md:u-order-1{% else %}md:u-order-2{% endif %}
+            {% if mb_order == "top" %}u-order-2{% else %}u-order-1{% endif %}
+        ">
+            {% content_for 'blocks' %}
+        </div>
+
+    </div>
+</div>
+    
+    {% schema %}
+    {
+      "name": "Group (content card)",
+      "blocks": [{ "type": "_flexi-group" }],
+      "settings": [
+        {
+            "type": "header",
+            "content": "Image"
+        },
+        {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+        },
+        {
+            "type": "range",
+            "id": "border_radius",
+            "min": 0,
+            "max": 200,
+            "step": 2,
+            "unit": "px",
+            "label": "Border radius",
+            "default": 0
+        },
+        {
+            "type": "select",
+            "id": "dt_order",
+            "label": "Desktop image order",
+            "default": "left",
+            "options": [
+                {
+                    "value": "left",
+                    "label": "Left"
+                },
+                {
+                    "value": "right",
+                    "label": "Right"
+                }
+            ]
+        },
+        {
+            "type": "select",
+            "id": "mb_order",
+            "label": "Mobile image order",
+            "default": "top",
+            "options": [
+                {
+                    "value": "top",
+                    "label": "Top"
+                },
+                {
+                    "value": "bottom",
+                    "label": "Bottom"
+                }
+            ]
+        },
+        {
+            "type": "header",
+            "content": "Columns"
+        },
+        {
+            "type": "select",
+            "id": "column_ratio",
+            "label": "Column ratio",
+            "info": "Choose a column ratio, and then add your content in a group block.",
+            "default": "md-u-grid-cols-50-50",
+            "options": [
+              { "value": "md-u-grid-cols-80-20", "label": "80% / 20%" },
+              { "value": "md-u-grid-cols-70-30", "label": "70% / 30%" },
+              { "value": "md-u-grid-cols-60-40", "label": "60% / 40%" },
+              { "value": "md-u-grid-cols-50-50", "label": "50% / 50%" },
+              { "value": "md-u-grid-cols-40-60", "label": "40% / 60%" },
+              { "value": "md-u-grid-cols-30-70", "label": "30% / 70%" },
+              { "value": "md-u-grid-cols-20-80", "label": "20% / 80%" }
+            ]
+        },
+        {
+          "type": "select",
+          "id": "align_items",
+          "label": "Alignment",
+          "info": "Desktop only",
+          "options": [
+              {
+                  "value": "start",
+                  "label": "Top"
+              },
+              {
+                  "value": "center",
+                  "label": "Center"
+              },
+              {
+                  "value": "end",
+                  "label": "Bottom"
+              }
+          ],
+          "default": "start"
+      },
+        {
+            "type": "header",
+            "content": "Colors"
+        },
+        {
+            "type": "color",
+            "id": "bg_color",
+            "label": "Background color"
+        },
+        {
+            "type": "color",
+            "id": "border_color",
+            "label": "Border color"
+        },
+        {
+            "type": "header",
+            "content": "Spacing"
+        },
+        {
+            "type": "select",
+            "id": "spacing",
+            "label": "Padding",
+            "options": [
+            {
+                "value": "basic",
+                "label": "Basic"
+            },
+            {
+                "value": "custom",
+                "label": "Custom"
+            }
+            ],
+            "default": "basic"
+        },
+        {
+            "type": "range",
+            "id": "padding_top",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Top padding",
+            "default": 6,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "range",
+            "id": "padding_bottom",
+            "min": 0,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "label": "Bottom padding",
+            "default": 6,
+            "visible_if": "{{ block.settings.spacing == 'basic' }}"
+        },
+        {
+            "type": "text",
+            "id": "dt_padding",
+            "label": "Padding (desktop)",
+            "default": "60px 0px",
+            "visible_if": "{{ block.settings.spacing == 'custom' }}",
+            "info": "Pass in CSS padding options below. Visit our documentation for a cheatsheet."
+        },
+        {
+            "type": "text",
+            "id": "mb_padding",
+            "label": "Padding (mobile)",
+            "default": "30px 0px",
+            "visible_if": "{{ block.settings.spacing == 'custom' }}"
+        },
+        {
+            "type": "header",
+            "content": "Advanced"
+        },
+        {
+            "type": "checkbox",
+            "id": "dev_mode",
+            "label": "Enable developer mode",
+            "default": false,
+            "info": "Enable dev mode for additional styling and debugging features.",
+        },
+        {
+            "type": "text",
+            "id": "custom_class",
+            "label": "Custom classes",
+            "info": "Apply custom classes to the outer container. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-classes)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        },
+        {
+            "type": "liquid",
+            "id": "css_code",
+            "label": "Custom CSS",
+            "info": "Add custom CSS specific to this block. [View docs](https://flexi-library.gitbook.io/flexi-theme-library/docs/custom-css)",
+            "visible_if": "{{ block.settings.dev_mode == true }}"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Group (content card)"
+        }
+      ]
+    }
+    {% endschema %}
